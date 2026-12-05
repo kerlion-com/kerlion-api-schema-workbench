@@ -54,7 +54,7 @@ kerlion-api-schema-workbench/
 | `index.html` | Browser application structure and interface elements |
 | `styles.css` | Responsive layout, dark/light themes, and RTL styling |
 | `app.js` | Sample management, interface controls, language switching, and schema export |
-| `js/schema-generator.js` | JSON Schema inference engine |
+| `js/schema-generator.js` | JSON Schema inference engine; safely preserves special JSON property names |
 | `tests/schema-generator.test.js` | Tests for the schema generator engine |
 | `tests/app-ui.test.js` | UI interaction tests with a lightweight DOM test double |
 | `assets/favicon.svg` | Project favicon |
@@ -115,6 +115,7 @@ The current application and inference engine process sample data in the browser 
 - The application currently generates schemas from JSON samples; it does not yet validate JSON documents against a schema.
 - Manual schema editing and schema comparison are not currently available.
 - Generated constraints are inferred from the supplied samples and may need manual review for a real API contract.
+- JSON property names are treated as data, including prototype-related names such as `__proto__`, `constructor`, and `prototype`.
 
 ## License
 
