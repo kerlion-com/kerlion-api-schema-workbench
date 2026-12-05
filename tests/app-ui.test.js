@@ -142,6 +142,7 @@ class FakeDocument {
     const textarea = new Element("textarea"); textarea.className = "sample-input";
     card.appendChild(label); card.appendChild(remove); card.appendChild(textarea);
     this.template.content = new DocumentFragment(); this.template.content.appendChild(card);
+    this.elements.sampleTemplate = this.template;
     this.body.appendChild(this.privacy);
     this.body.appendChild(this.brand);
     this.body.appendChild(this.workspace);
