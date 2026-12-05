@@ -18,7 +18,16 @@
       ready:"Ready to generate",generated:"Schema generated successfully",sample:"Sample",
       invalid:"Could not generate schema",copied:"Schema copied",copyFailed:"Could not copy schema",
       addLimit:"You can add up to 20 samples",removeDisabled:"At least one sample is required",
-      emptySample:"Sample cannot be empty",resetDone:"Examples reset"
+      emptySample:"Sample cannot be empty",resetDone:"Examples reset",
+      sampleLimit:"Maximum of 20 samples reached",
+      placeholder:"Paste a valid JSON sample here",
+      removeSample:"Remove sample",
+      homeLabel:"KERLION API Schema Workbench home",
+      languageLabel:"Switch language",themeLabel:"Toggle color theme",
+      localProcessing:"Local processing",
+      workspaceLabel:"Schema generator workspace",
+      outputLabel:"Generated JSON Schema",
+      downloadFailed:"Could not download schema"
     },
     ar: {
       eyebrow:"مساحة عمل للمطورين",title:"مساحة عمل JSON Schema",
@@ -36,7 +45,16 @@
       ready:"جاهز لإنشاء المخطط",generated:"تم إنشاء المخطط بنجاح",sample:"العينة",
       invalid:"تعذر إنشاء المخطط",copied:"تم نسخ المخطط",copyFailed:"تعذر نسخ المخطط",
       addLimit:"يمكنك إضافة 20 عينة كحد أقصى",removeDisabled:"يجب الاحتفاظ بعينة واحدة على الأقل",
-      emptySample:"لا يمكن ترك العينة فارغة",resetDone:"تمت استعادة الأمثلة"
+      emptySample:"لا يمكن ترك العينة فارغة",resetDone:"تمت استعادة الأمثلة",
+      sampleLimit:"تم الوصول إلى الحد الأقصى وهو 20 عينة",
+      placeholder:"أدخل عينة JSON صحيحة هنا",
+      removeSample:"حذف العينة",
+      homeLabel:"العودة إلى مساحة عمل KERLION API Schema Workbench",
+      languageLabel:"تغيير اللغة",themeLabel:"تغيير المظهر",
+      localProcessing:"المعالجة محليًا",
+      workspaceLabel:"مساحة عمل إنشاء Schema",
+      outputLabel:"مخطط JSON الناتج",
+      downloadFailed:"تعذر تنزيل المخطط"
     }
   };
 
@@ -49,6 +67,9 @@
   const MAX_SAMPLES = 20;
   let language = "en";
   let lastSchema = "";
+  let lastStatusKey = "ready";
+  let lastStatusMessage = "";
+  let lastStatusKind = "";
 
   const exampleSamples = [
     { id: 101, name: "Ada Lovelace", email: "ada@example.com", active: true, roles: ["admin", "editor"], profile: { city: "London" } },
@@ -56,14 +77,27 @@
   ];
 
   function t(key) { return translations[language][key] || key; }
-  function setStatus(message, kind) {
+  function setStatus(message, kind, key) {
+    lastStatusMessage = message;
+    lastStatusKind = kind || "";
+    lastStatusKey = key || "";
     status.textContent = message;
-    status.className = "status-text" + (kind ? " " + kind : "");
+    status.className = "status-text" + (lastStatusKind ? " " + lastStatusKind : "");
+  }
+
+  function invalidateSchema() {
+    lastSchema = "";
+    copyButton.disabled = true;
+    downloadButton.disabled = true;
+  }
+
+  function showStatus() {
+    setStatus(lastStatusKey ? t(lastStatusKey) : lastStatusMessage, lastStatusKind, lastStatusKey);
   }
 
   function addSample(value, focus) {
     if (sampleList.children.length >= MAX_SAMPLES) {
-      setStatus(t("addLimit"), "error");
+      setStatus(t("sampleLimit"), "error", "sampleLimit");
       return;
     }
     const fragment = template.content.cloneNode(true);
@@ -71,6 +105,9 @@
     const textarea = fragment.querySelector(".sample-input");
     const remove = fragment.querySelector(".remove-sample");
     textarea.value = value || "";
+    textarea.placeholder = t("placeholder");
+    remove.setAttribute("aria-label", t("removeSample"));
+    remove.title = t("removeSample");
     card.querySelector(".sample-label").textContent = t("sample") + " " + (sampleList.children.length + 1);
     remove.addEventListener("click", () => {
       if (sampleList.children.length <= 1) {
@@ -79,8 +116,13 @@
       }
       card.remove();
       renumberSamples();
+      invalidateSchema();
+      setStatus(t("ready"), "", "ready");
     });
     sampleList.appendChild(fragment);
+    renumberSamples();
+    invalidateSchema();
+    setStatus(t("ready"), "", "ready");
     if (focus) textarea.focus();
   }
 
@@ -94,13 +136,20 @@
   function refreshLanguage() {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.querySelector(".privacy").lastChild.textContent = " " + t("localProcessing");
+    document.querySelector(".brand").setAttribute("aria-label", t("homeLabel"));
+    document.getElementById("languageToggle").setAttribute("aria-label", t("languageLabel"));
+    document.getElementById("themeToggle").setAttribute("aria-label", t("themeLabel"));
+    document.querySelector(".workspace").setAttribute("aria-label", t("workspaceLabel"));
+    document.querySelector(".code-output").setAttribute("aria-label", t("outputLabel"));
+    document.getElementById("schemaTitle").placeholder = language === "ar" ? "مثال: استجابة المستخدم" : "e.g. User response";
     document.querySelectorAll("[data-i18n]").forEach(element => {
       const key = element.dataset.i18n;
       if (translations[language][key]) element.textContent = t(key);
     });
     document.getElementById("languageToggle").textContent = language === "en" ? "العربية" : "English";
     renumberSamples();
-    setStatus(t("ready"));
+    showStatus();
   }
 
   function generateSchema() {
@@ -121,8 +170,10 @@
       output.textContent = lastSchema;
       copyButton.disabled = false;
       downloadButton.disabled = false;
-      setStatus(t("generated"), "success");
+      setStatus(t("generated"), "success", "generated");
     } catch (error) {
+      invalidateSchema();
+      output.textContent = t("invalid");
       setStatus(error.message || t("invalid"), "error");
     }
   }
@@ -131,9 +182,9 @@
     if (!lastSchema) return;
     try {
       await navigator.clipboard.writeText(lastSchema);
-      setStatus(t("copied"), "success");
+      setStatus(t("copied"), "success", "copied");
     } catch (error) {
-      setStatus(t("copyFailed"), "error");
+      setStatus(t("copyFailed"), "error", "copyFailed");
     }
   }
 
@@ -147,7 +198,7 @@
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function resetSamples() {
@@ -157,11 +208,28 @@
     output.textContent = '{\n  "$schema": "https://json-schema.org/draft/2020-12/schema"\n}';
     copyButton.disabled = true;
     downloadButton.disabled = true;
-    setStatus(t("resetDone"));
+    setStatus(t("resetDone"), "", "resetDone");
   }
 
   document.getElementById("addSample").addEventListener("click", () => addSample("", true));
   document.getElementById("generateButton").addEventListener("click", generateSchema);
+
+  sampleList.addEventListener("input", event => {
+    if (!event.target.matches(".sample-input")) return;
+    invalidateSchema();
+    setStatus(t("ready"), "", "ready");
+  });
+
+  document.querySelector(".options").addEventListener("change", event => {
+    if (!event.target.matches("input")) return;
+    invalidateSchema();
+    setStatus(t("ready"), "", "ready");
+  });
+
+  document.getElementById("schemaTitle").addEventListener("input", () => {
+    invalidateSchema();
+    setStatus(t("ready"), "", "ready");
+  });
   document.getElementById("copyButton").addEventListener("click", copySchema);
   document.getElementById("downloadButton").addEventListener("click", downloadSchema);
   document.getElementById("resetButton").addEventListener("click", resetSamples);
