@@ -10,6 +10,7 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const engineSource = fs.readFileSync(path.join(root, "js/schema-generator.js"), "utf8");
+const stylesSource = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 
 class ClassList {
   constructor() { this.values = new Set(); }
@@ -217,6 +218,16 @@ function test(name, callback) {
   try { callback(); console.log("PASS " + name); }
   catch (error) { console.error("FAIL " + name); throw error; }
 }
+
+
+test("responsive stylesheet includes tablet and mobile breakpoints", () => {
+  assert.match(stylesSource, /@media\s*\(max-width:\s*850px\)/);
+  assert.match(stylesSource, /@media\s*\(max-width:\s*560px\)/);
+  assert.match(stylesSource, /@media\s*\(max-width:\s*420px\)/);
+  assert.match(stylesSource, /grid-template-columns:\s*1fr/);
+  assert.match(stylesSource, /\.toolbar-actions\s*\{\s*width:\s*100%/);
+  assert.match(stylesSource, /prefers-reduced-motion:\s*reduce/);
+});
 
 test("initializes two example samples and disables exports", () => {
   const h = createHarness();
