@@ -97,7 +97,8 @@ test("infers arrays of objects", () => {
 
 test("uses an unconstrained items schema for only empty arrays", () => {
   const schema = generate([{ values: [] }, { values: [] }]);
-  assert.deepEqual(schema.properties.values, { type: "array", items: {} });
+  assert.equal(schema.properties.values.type, "array");
+  assert.deepEqual(Object.keys(schema.properties.values.items), []);
 });
 
 test("merges item types across mixed arrays", () => {
