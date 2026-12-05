@@ -46,7 +46,7 @@
     if (type === "object") {
       const objects = values.filter(isPlainObject);
       const keys = unique(objects.flatMap(object => Object.keys(object))).sort();
-      const properties = {};
+      const properties = Object.create(null);
       const required = [];
 
       for (const key of keys) {
