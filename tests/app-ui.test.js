@@ -44,6 +44,13 @@ class Element {
     this.lastChild = null;
   }
   appendChild(child) {
+    if (child instanceof DocumentFragment) {
+      const nodes = [...child.children];
+      for (const node of nodes) this.appendChild(node);
+      child.children = [];
+      child.lastChild = null;
+      return child;
+    }
     if (child.parentNode) child.remove();
     child.parentNode = this;
     this.children.push(child);
