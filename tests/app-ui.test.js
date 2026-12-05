@@ -133,7 +133,8 @@ class FakeDocument {
     this.brand = new Element("a");
     this.workspace = new Element("section");
     this.codeOutput = new Element("pre");
-    this.sampleList = new Element("div");
+    this.sampleList = new Element("div", "sampleList");
+    this.elements.sampleList = this.sampleList;
     this.template = new Element("template");
     const card = new Element("article"); card.className = "sample-card";
     const label = new Element("label"); label.className = "sample-label";
