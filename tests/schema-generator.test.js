@@ -63,6 +63,16 @@ test("sorts property names deterministically", () => {
   assert.equal(Object.keys(schema.properties).join(","), "a,m,z");
 });
 
+test("preserves prototype-related JSON property names as data", () => {
+  const sample = JSON.parse('{"__proto__":{"polluted":true},"constructor":"value","prototype":1}');
+  const schema = generate([sample]);
+  assert.equal(Object.prototype.hasOwnProperty.call(schema.properties, "__proto__"), true);
+  assert.equal(schema.properties["__proto__"].type, "object");
+  assert.equal(schema.properties.constructor.type, "string");
+  assert.equal(schema.properties.prototype.type, "integer");
+  assert.equal(Object.prototype.polluted, undefined);
+});
+
 test("handles empty objects", () => {
   const schema = generate([{}, {}]);
   assert.equal(Object.keys(schema.properties).length, 0);
