@@ -55,15 +55,17 @@ kerlion-api-schema-workbench/
 | `styles.css` | Responsive layout, dark/light themes, and RTL styling |
 | `app.js` | Sample management, interface controls, language switching, and schema export |
 | `js/schema-generator.js` | JSON Schema inference engine |
-| `tests/schema-generator.test.js` | Tests for the schema generator |
+| `tests/schema-generator.test.js` | Tests for the schema generator engine |
+| `tests/app-ui.test.js` | UI interaction tests with a lightweight DOM test double |
 | `assets/favicon.svg` | Project favicon |
 
-## Run the engine tests
+## Run the tests
 
-The test script uses Node.js built-in modules and does not require installing test dependencies.
+The test scripts use Node.js built-in modules and do not require installing test dependencies.
 
 ```bash
 node tests/schema-generator.test.js
+node tests/app-ui.test.js
 ```
 
 ## Use the inference engine directly
@@ -109,6 +111,7 @@ The current application and inference engine process sample data in the browser 
 
 ## Current limitations
 
+- The responsive CSS includes tablet and narrow-mobile breakpoints; automated tests check the declared breakpoints and key layout rules, but these checks are not a substitute for visual testing in real browsers.
 - The application currently generates schemas from JSON samples; it does not yet validate JSON documents against a schema.
 - Manual schema editing and schema comparison are not currently available.
 - Generated constraints are inferred from the supplied samples and may need manual review for a real API contract.
