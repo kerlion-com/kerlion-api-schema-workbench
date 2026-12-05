@@ -29,7 +29,7 @@ test("generates the Draft 2020-12 object schema", () => {
   const schema = generate([{ id: 1, name: "A" }, { id: 2, name: "B" }]);
   assert.equal(schema.$schema, DRAFT);
   assert.equal(schema.type, "object");
-  assert.deepEqual(Object.keys(schema.properties).sort(), ["id", "name"]);
+  assert.equal(Object.keys(schema.properties).sort().join(","), "id,name");
   assert.deepEqual(Array.from(schema.required).sort(), ["id", "name"]);
 });
 
@@ -60,12 +60,12 @@ test("can disable required field inference", () => {
 
 test("sorts property names deterministically", () => {
   const schema = generate([{ z: 1, a: 2 }, { m: 3 }]);
-  assert.deepEqual(Object.keys(schema.properties), ["a", "m", "z"]);
+  assert.equal(Object.keys(schema.properties).join(","), "a,m,z");
 });
 
 test("handles empty objects", () => {
   const schema = generate([{}, {}]);
-  assert.deepEqual(Object.keys(schema.properties), []);
+  assert.equal(Object.keys(schema.properties).length, 0);
   assert.equal(Object.hasOwn(schema, "required"), false);
 });
 
@@ -77,7 +77,7 @@ test("infers nested properties and required fields", () => {
   ]);
   const profile = schema.properties.profile;
   assert.equal(profile.type, "object");
-  assert.deepEqual(Object.keys(profile.properties), ["city", "name"]);
+  assert.equal(Object.keys(profile.properties).join(","), "city,name");
   assert.deepEqual(Array.from(profile.required), ["name"]);
 });
 
@@ -91,7 +91,7 @@ test("infers arrays of objects", () => {
   const schema = generate([{ users: [{ id: 1 }] }, { users: [{ id: 2, name: "A" }] }]);
   const item = schema.properties.users.items;
   assert.equal(item.type, "object");
-  assert.deepEqual(Object.keys(item.properties), ["id", "name"]);
+  assert.equal(Object.keys(item.properties).join(","), "id,name");
   assert.deepEqual(Array.from(item.required), ["id"]);
 });
 
