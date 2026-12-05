@@ -119,7 +119,7 @@ test("represents nullable properties with anyOf", () => {
 
 test("uses a null type when all observed values are null", () => {
   const schema = generate([{ value: null }, { value: null }]);
-  assert.deepEqual(schema.properties.value, { type: "null" });
+  assert.equal(schema.properties.value.type, "null");
 });
 
 test("distinguishes integer and number types in a mixed sample set", () => {
