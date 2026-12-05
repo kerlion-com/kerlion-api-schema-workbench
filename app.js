@@ -203,11 +203,10 @@
 
   function resetSamples() {
     sampleList.replaceChildren();
+    invalidateSchema();
     exampleSamples.forEach(sample => addSample(JSON.stringify(sample, null, 2)));
-    lastSchema = "";
+    invalidateSchema();
     output.textContent = '{\n  "$schema": "https://json-schema.org/draft/2020-12/schema"\n}';
-    copyButton.disabled = true;
-    downloadButton.disabled = true;
     setStatus(t("resetDone"), "", "resetDone");
   }
 
