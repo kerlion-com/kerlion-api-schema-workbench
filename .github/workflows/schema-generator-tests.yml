@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   test:
-    name: Run schema generator tests
+    name: Run engine and UI tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -27,3 +27,6 @@ jobs:
 
       - name: Run schema generator tests
         run: node tests/schema-generator.test.js
+
+      - name: Run browser UI integration tests
+        run: node tests/app-ui.test.js
