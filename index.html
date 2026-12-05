@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Generate and inspect JSON Schema from JSON samples with KERLION API Schema Workbench.">
+  <meta name="theme-color" content="#101827">
+  <title>KERLION API Schema Workbench</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="js/schema-generator.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="KERLION API Schema Workbench home">
+      <span class="brand-mark">K</span>
+      <span><strong>KERLION</strong><small>API SCHEMA WORKBENCH</small></span>
+    </a>
+    <div class="header-actions">
+      <span class="privacy"><span aria-hidden="true">●</span> Local processing</span>
+      <button class="button button-ghost" id="languageToggle" type="button" aria-label="Switch language">العربية</button>
+      <button class="button button-ghost" id="themeToggle" type="button" aria-label="Toggle color theme">☼</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow" data-i18n="eyebrow">DEVELOPER WORKSPACE</div>
+      <h1 data-i18n="title">JSON Schema Workbench</h1>
+      <p data-i18n="subtitle">Turn real JSON examples into a reusable schema. Add multiple samples to discover optional fields and mixed types.</p>
+    </section>
+
+    <section class="workspace" aria-label="Schema generator workspace">
+      <div class="panel input-panel">
+        <div class="panel-heading">
+          <div><span class="step">01</span><h2 data-i18n="samplesTitle">JSON samples</h2></div>
+          <button class="button button-secondary button-small" id="addSample" type="button"><span aria-hidden="true">＋</span> <span data-i18n="addSample">Add sample</span></button>
+        </div>
+        <div id="sampleList" class="sample-list"></div>
+        <div class="options">
+          <h3 data-i18n="optionsTitle">Generation options</h3>
+          <label class="check-row"><input id="requiredFields" type="checkbox" checked><span data-i18n="requiredFields">Mark fields present in every sample as required</span></label>
+          <label class="check-row"><input id="inferEnum" type="checkbox"><span data-i18n="inferEnum">Infer enum values from strings</span></label>
+          <label class="check-row"><input id="numericBounds" type="checkbox"><span data-i18n="numericBounds">Include observed numeric minimum and maximum</span></label>
+          <label class="check-row"><input id="disallowExtra" type="checkbox"><span data-i18n="disallowExtra">Disallow additional object properties</span></label>
+          <label class="field-label" for="schemaTitle" data-i18n="schemaTitle">Schema title (optional)</label>
+          <input class="text-input" id="schemaTitle" type="text" maxlength="120" placeholder="e.g. User response">
+        </div>
+        <div class="input-actions">
+          <button class="button button-primary" id="generateButton" type="button"><span aria-hidden="true">✦</span> <span data-i18n="generate">Generate schema</span></button>
+          <button class="button button-ghost" id="resetButton" type="button" data-i18n="reset">Reset examples</button>
+        </div>
+      </div>
+
+      <div class="panel output-panel">
+        <div class="panel-heading">
+          <div><span class="step">02</span><h2 data-i18n="outputTitle">Generated schema</h2></div>
+          <span class="format-pill">JSON · Draft 2020-12</span>
+        </div>
+        <div class="output-toolbar">
+          <span id="outputStatus" class="status-text" role="status" aria-live="polite">Ready to generate</span>
+          <div class="toolbar-actions">
+            <button class="button button-secondary button-small" id="copyButton" type="button" disabled data-i18n="copy">Copy</button>
+            <button class="button button-secondary button-small" id="downloadButton" type="button" disabled data-i18n="download">Download</button>
+          </div>
+        </div>
+        <pre class="code-output" aria-label="Generated JSON Schema"><code id="schemaOutput" data-placeholder="Your generated schema will appear here.">{
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}</code></pre>
+        <div class="result-note" data-i18n="resultNote">The schema is inferred from the supplied examples. Review inferred required fields and constraints before using it as an API contract.</div>
+      </div>
+    </section>
+
+    <section class="feature-strip">
+      <div><span class="feature-icon">⌘</span><span><strong data-i18n="featureSamples">Multiple samples</strong><small data-i18n="featureSamplesDesc">Discover optional and varying fields</small></span></div>
+      <div><span class="feature-icon">◇</span><span><strong data-i18n="featurePrivate">Private by design</strong><small data-i18n="featurePrivateDesc">Your JSON stays in this browser</small></span></div>
+      <div><span class="feature-icon">{ }</span><span><strong data-i18n="featureStandard">JSON Schema standard</strong><small data-i18n="featureStandardDesc">Draft 2020-12 output</small></span></div>
+    </section>
+    <footer><span>KERLION</span><span data-i18n="footer">Explore Tools. Share Knowledge. Build Better Solutions.</span><a href="https://www.kerlionvip.com" target="_blank" rel="noopener noreferrer">kerlionvip.com</a></footer>
+  </main>
+
+  <template id="sampleTemplate">
+    <article class="sample-card">
+      <div class="sample-card-heading"><label class="sample-label"></label><button class="icon-button remove-sample" type="button" aria-label="Remove sample" title="Remove sample">×</button></div>
+      <textarea class="sample-input" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    </article>
+  </template>
+</body>
+</html>
