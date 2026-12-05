@@ -1,8 +1,8 @@
 # KERLION API Schema Workbench
 
-A privacy-first browser-based workspace for generating, editing, validating, comparing, and exporting JSON Schemas for API development.
+A privacy-first, browser-based workspace for generating JSON Schema (Draft 2020-12) from JSON samples. The current version includes a working sample editor, generation options, and schema copy/download actions.
 
-**Status:** Early development. Features are added incrementally and are not yet a production release.
+**Project status:** Early development. The browser-based JSON-to-Schema generator is available; schema validation, manual schema editing, and schema comparison are not implemented yet.
 
 ## Repository
 
@@ -11,39 +11,62 @@ A privacy-first browser-based workspace for generating, editing, validating, com
 - **GitHub:** https://github.com/kerlion-com/kerlion-api-schema-workbench
 - **License:** MIT
 
-## Current development scope
+## Current features
 
-The first development milestone focuses on the JSON Schema inference engine:
-
-- Generate JSON Schema from one or multiple JSON samples.
-- Infer object properties, required fields, arrays, and nested structures.
+- Generate JSON Schema from one or more JSON samples.
+- Add and remove samples, with a maximum of 20 samples per workspace.
+- Infer object properties, nested objects, arrays, and required fields.
 - Represent mixed value types using `anyOf`.
-- Optionally infer string enums and numeric bounds.
-- Keep processing local; the inference engine does not send sample data to a server.
+- Optionally infer string enum values.
+- Optionally include observed numeric minimum and maximum values.
+- Optionally disallow additional object properties.
+- Add an optional schema title.
+- Copy the generated schema or download it as `schema.json`.
+- Switch between English and Arabic (RTL) interface layouts.
+- Switch between dark and light themes.
+- Process sample data locally in the browser; the current application does not send samples to a backend.
 
-The browser interface, schema validation, comparison, and export tools will be added in subsequent milestones after the engine is reviewed and tested.
+## Interface
+
+Open `index.html` in a modern browser to use the application. No package installation or build step is required for the current static version.
+
+The interface starts with two example JSON samples. Replace them with your own samples, add more as needed, choose generation options, and select **Generate schema**. Use **Copy** or **Download** to export the generated result.
 
 ## Source layout
 
 ```text
 kerlion-api-schema-workbench/
+├── assets/
+│   └── favicon.svg
 ├── js/
 │   └── schema-generator.js
 ├── tests/
 │   └── schema-generator.test.js
+├── app.js
+├── index.html
+├── styles.css
 ├── README.md
 └── LICENSE
 ```
 
+| File | Purpose |
+| --- | --- |
+| `index.html` | Browser application structure and interface elements |
+| `styles.css` | Responsive layout, dark/light themes, and RTL styling |
+| `app.js` | Sample management, interface controls, language switching, and schema export |
+| `js/schema-generator.js` | JSON Schema inference engine |
+| `tests/schema-generator.test.js` | Tests for the schema generator |
+| `assets/favicon.svg` | Project favicon |
+
 ## Run the engine tests
 
-Requires Node.js:
+The test script uses Node.js built-in modules and does not require installing test dependencies.
 
 ```bash
 node tests/schema-generator.test.js
 ```
 
-## Use the engine
+## Use the inference engine directly
 
 Load `js/schema-generator.js` in a browser, then call:
 
@@ -56,20 +79,39 @@ const schema = KerlionSchemaGenerator.generate([
 console.log(schema);
 ```
 
-Optional settings:
+### Generation options
 
-- `requiredFields` (default: `true`): include keys present in every object sample in `required`.
+- `requiredFields` (default: `true`): include keys present in every object sample in the `required` array.
 - `additionalProperties` (default: `true`): allow unspecified object properties.
 - `inferEnum` (default: `false`): infer small string enums.
 - `enumLimit` (default: `20`): maximum unique values before skipping enum inference.
 - `includeNumericBounds` (default: `false`): include observed numeric minimum and maximum.
 - `title` (default: empty): optional schema title.
 
-Numeric bounds and enum inference describe observed samples only; they are not proof of the full API contract.
+Example:
+
+```js
+const schema = KerlionSchemaGenerator.generate(jsonSamples, {
+  requiredFields: true,
+  additionalProperties: false,
+  inferEnum: true,
+  enumLimit: 20,
+  includeNumericBounds: true,
+  title: "User response"
+});
+```
+
+Numeric bounds and enum inference describe the supplied samples only. They do not establish the complete API contract, so review the generated schema before using it.
 
 ## Privacy
 
-The inference engine runs locally and does not perform network requests. Avoid using production secrets or personal data in test fixtures.
+The current application and inference engine process sample data in the browser and do not send it to a project backend. As with any local development tool, avoid placing production secrets or personal data in sample fixtures.
+
+## Current limitations
+
+- The application currently generates schemas from JSON samples; it does not yet validate JSON documents against a schema.
+- Manual schema editing and schema comparison are not currently available.
+- Generated constraints are inferred from the supplied samples and may need manual review for a real API contract.
 
 ## License
 
