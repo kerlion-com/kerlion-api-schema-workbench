@@ -125,10 +125,8 @@ test("uses a null type when all observed values are null", () => {
 test("distinguishes integer and number types in a mixed sample set", () => {
   const schema = generate([{ value: 1 }, { value: 1.5 }]);
   assert.equal(schema.properties.value.anyOf.length, 2);
-  assert.deepEqual(
-    schema.properties.value.anyOf.map(branch => branch.type),
-    ["integer", "number"]
-  );
+  assert.equal(schema.properties.value.anyOf[0].type, "integer");
+  assert.equal(schema.properties.value.anyOf[1].type, "number");
 });
 
 // Numeric and enum options.
