@@ -125,6 +125,7 @@ class FakeDocument {
   constructor() {
     this.elements = {};
     this.html = new Element("html");
+    this.documentElement = this.html;
     this.body = new Element("body");
     this.html.appendChild(this.body);
     this.options = new Element("div"); this.options.className = "options";
