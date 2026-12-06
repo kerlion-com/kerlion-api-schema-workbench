@@ -9,6 +9,7 @@ A privacy-first, browser-based workspace for generating JSON Schema (Draft 2020-
 - **Project:** KERLION API Schema Workbench
 - **Website:** https://www.kerlionvip.com
 - **GitHub:** https://github.com/kerlion-com/kerlion-api-schema-workbench
+- **Arabic Developer Guide:** [دليل المطورين باللغة العربية](https://www.kerlionvip.com/2026/12/kerlion-api-schema-workbench.html)
 - **License:** MIT
 
 ## Current features
