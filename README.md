@@ -1,5 +1,9 @@
 # KERLION API Schema Workbench
 
+<p align="center">
+  <img src="assets/kerlion-api-schema-workbench.jpg.jpg" alt="KERLION API Schema Workbench" width="100%">
+</p>
+
 A privacy-first, browser-based workspace for generating JSON Schema (Draft 2020-12) from JSON samples. The current version includes a working sample editor, generation options, and schema copy/download actions.
 
 **Project status:** Early development. The browser-based JSON-to-Schema generator is available; schema validation, manual schema editing, and schema comparison are not implemented yet.
