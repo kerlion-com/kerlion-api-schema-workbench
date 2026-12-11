@@ -8,7 +8,7 @@
   <title>KERLION API Schema Workbench</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <script defer src="js/schema-generator.js"></script>
+  <script defer src="js/schema-generator.js"></script>\n  <script defer src="js/schema-validator.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -72,7 +72,7 @@
       </div>
     </section>
 
-    <section class="feature-strip">
+    <section class="validator panel" aria-labelledby="validatorTitle">\n    <div class="panel-heading">\n      <div><span class="step">03</span><h2 id="validatorTitle" data-i18n="validatorTitle">Schema validator</h2></div>\n      <span class="format-pill">Local · Draft 2020-12 subset</span>\n    </div>\n    <div class="validator-grid">\n      <label class="validator-field"><span data-i18n="schemaInputLabel">JSON Schema</span><textarea id="validatorSchema" class="validator-editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste your JSON Schema here"></textarea></label>\n      <label class="validator-field"><span data-i18n="dataInputLabel">JSON data to validate</span><textarea id="validatorData" class="validator-editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste JSON data here"></textarea></label>\n    </div>\n    <div class="validator-actions"><button class="button button-primary" id="validateButton" type="button" data-i18n="validate">Validate JSON</button><button class="button button-ghost" id="validatorExampleButton" type="button" data-i18n="loadValidatorExample">Load example</button></div>\n    <div id="validatorStatus" class="validator-status" role="status" aria-live="polite" data-i18n="validatorReady">Paste a schema and JSON data to begin.</div>\n    <div id="validatorResults" class="validator-results" aria-live="polite"></div>\n    <p class="validator-note" data-i18n="validatorScope">This validator supports a documented subset of Draft 2020-12 keywords. Unsupported keywords are reported and are not silently ignored.</p>\n  </section>\n\n  <section class="feature-strip">
       <div><span class="feature-icon">⌘</span><span><strong data-i18n="featureSamples">Multiple samples</strong><small data-i18n="featureSamplesDesc">Discover optional and varying fields</small></span></div>
       <div><span class="feature-icon">◇</span><span><strong data-i18n="featurePrivate">Private by design</strong><small data-i18n="featurePrivateDesc">Your JSON stays in this browser</small></span></div>
       <div><span class="feature-icon">{ }</span><span><strong data-i18n="featureStandard">JSON Schema standard</strong><small data-i18n="featureStandardDesc">Draft 2020-12 output</small></span></div>

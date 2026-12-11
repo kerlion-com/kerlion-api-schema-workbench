@@ -63,7 +63,7 @@
   const output = document.getElementById("schemaOutput");
   const status = document.getElementById("outputStatus");
   const copyButton = document.getElementById("copyButton");
-  const downloadButton = document.getElementById("downloadButton");
+  const downloadButton = document.getElementById("downloadButton");\n  const validatorSchema = document.getElementById("validatorSchema");\n  const validatorData = document.getElementById("validatorData");\n  const validatorStatus = document.getElementById("validatorStatus");\n  const validatorResults = document.getElementById("validatorResults");
   const MAX_SAMPLES = 20;
   let language = "en";
   let lastSchema = "";
@@ -142,7 +142,7 @@
     document.getElementById("themeToggle").setAttribute("aria-label", t("themeLabel"));
     document.querySelector(".workspace").setAttribute("aria-label", t("workspaceLabel"));
     document.querySelector(".code-output").setAttribute("aria-label", t("outputLabel"));
-    document.getElementById("schemaTitle").placeholder = language === "ar" ? "مثال: استجابة المستخدم" : "e.g. User response";
+    document.getElementById("schemaTitle").placeholder = language === "ar" ? "مثال: استجابة المستخدم" : "e.g. User response";\n    validatorSchema.placeholder = language === "ar" ? "أدخل JSON Schema هنا" : "Paste your JSON Schema here";\n    validatorData.placeholder = language === "ar" ? "أدخل بيانات JSON هنا" : "Paste JSON data here";
     document.querySelectorAll("[data-i18n]").forEach(element => {
       const key = element.dataset.i18n;
       if (translations[language][key]) element.textContent = t(key);
@@ -201,7 +201,7 @@
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function resetSamples() {
+  function renderValidation(result) {\n    validatorResults.replaceChildren();\n    if (result.valid) {\n      validatorStatus.textContent = t("validatorValid");\n      validatorStatus.className = "validator-status success";\n      return;\n    }\n    validatorStatus.textContent = result.schemaValid ? t("validatorInvalid") : t("validatorSchemaInvalid");\n    validatorStatus.className = "validator-status error";\n    const heading = document.createElement("strong");\n    heading.textContent = t("validatorResults");\n    validatorResults.appendChild(heading);\n    const list = document.createElement("ul");\n    result.errors.forEach(error => {\n      const item = document.createElement("li");\n      const path = document.createElement("code");\n      path.textContent = error.instancePath || "/";\n      const message = document.createElement("span");\n      message.textContent = " [" + error.keyword + "] " + error.message;\n      item.appendChild(path);\n      item.appendChild(message);\n      list.appendChild(item);\n    });\n    validatorResults.appendChild(list);\n  }\n\n  function runValidation() {\n    const result = window.KerlionSchemaValidator.validate(validatorSchema.value, validatorData.value);\n    renderValidation(result);\n  }\n\n  function loadValidatorExample() {\n    validatorSchema.value = JSON.stringify({\n      "$schema": "https://json-schema.org/draft/2020-12/schema",\n      "type": "object",\n      "required": ["id", "email"],\n      "properties": {\n        "id": { "type": "integer", "minimum": 1 },\n        "email": { "type": "string", "minLength": 5, "pattern": "^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]+$" },\n        "role": { "type": "string", "enum": ["admin", "user"] }\n      },\n      "additionalProperties": false\n    }, null, 2);\n    validatorData.value = JSON.stringify({ id: 12, email: "dev@example.com", role: "admin" }, null, 2);\n    validatorStatus.textContent = t("validatorReady");\n    validatorStatus.className = "validator-status";\n    validatorResults.replaceChildren();\n  }\n\n  validatorSchema.addEventListener("input", () => {\n    validatorStatus.textContent = t("validatorReady");\n    validatorStatus.className = "validator-status";\n    validatorResults.replaceChildren();\n  });\n  validatorData.addEventListener("input", () => {\n    validatorStatus.textContent = t("validatorReady");\n    validatorStatus.className = "validator-status";\n    validatorResults.replaceChildren();\n  });\n  document.getElementById("validateButton").addEventListener("click", runValidation);\n  document.getElementById("validatorExampleButton").addEventListener("click", loadValidatorExample);\n\n  function resetSamples() {
     sampleList.replaceChildren();
     invalidateSchema();
     exampleSamples.forEach(sample => addSample(JSON.stringify(sample, null, 2)));
