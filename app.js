@@ -27,7 +27,12 @@
       localProcessing:"Local processing",
       workspaceLabel:"Schema generator workspace",
       outputLabel:"Generated JSON Schema",
-      downloadFailed:"Could not download schema"
+            downloadFailed:"Could not download schema",
+      validatorTitle:"Schema validator",schemaInputLabel:"JSON Schema",dataInputLabel:"JSON data to validate",
+      validate:"Validate JSON",loadValidatorExample:"Load example",validatorReady:"Paste a schema and JSON data to begin.",
+      validatorValid:"Valid: the JSON data matches the schema.",validatorInvalid:"Invalid: the JSON data does not match the schema.",
+      validatorSchemaInvalid:"The schema or JSON input is invalid.",validatorResults:"Validation errors",
+      validatorScope:"This validator supports a documented subset of Draft 2020-12. Unsupported keywords are reported, not ignored."
     },
     ar: {
       eyebrow:"مساحة عمل للمطورين",title:"مساحة عمل JSON Schema",
@@ -54,7 +59,12 @@
       localProcessing:"المعالجة محليًا",
       workspaceLabel:"مساحة عمل إنشاء Schema",
       outputLabel:"مخطط JSON الناتج",
-      downloadFailed:"تعذر تنزيل المخطط"
+            downloadFailed:"تعذر تنزيل المخطط",
+      validatorTitle:"مدقق JSON Schema",schemaInputLabel:"مخطط JSON Schema",dataInputLabel:"بيانات JSON للتحقق",
+      validate:"التحقق من JSON",loadValidatorExample:"تحميل مثال",validatorReady:"أدخل المخطط وبيانات JSON للبدء.",
+      validatorValid:"صحيح: بيانات JSON متوافقة مع المخطط.",validatorInvalid:"غير صحيح: بيانات JSON لا تتوافق مع المخطط.",
+      validatorSchemaInvalid:"المخطط أو بيانات JSON غير صالحة.",validatorResults:"أخطاء التحقق",
+      validatorScope:"يدعم المدقق مجموعة موثقة من Draft 2020-12، ويبلغ عن الكلمات غير المدعومة بدلًا من تجاهلها."
     }
   };
 
@@ -64,6 +74,10 @@
   const status = document.getElementById("outputStatus");
   const copyButton = document.getElementById("copyButton");
   const downloadButton = document.getElementById("downloadButton");
+  const validatorSchema = document.getElementById("validatorSchema");
+  const validatorData = document.getElementById("validatorData");
+  const validatorStatus = document.getElementById("validatorStatus");
+  const validatorResults = document.getElementById("validatorResults");
   const MAX_SAMPLES = 20;
   let language = "en";
   let lastSchema = "";
@@ -143,6 +157,8 @@
     document.querySelector(".workspace").setAttribute("aria-label", t("workspaceLabel"));
     document.querySelector(".code-output").setAttribute("aria-label", t("outputLabel"));
     document.getElementById("schemaTitle").placeholder = language === "ar" ? "مثال: استجابة المستخدم" : "e.g. User response";
+    validatorSchema.placeholder = language === "ar" ? "أدخل JSON Schema هنا" : "Paste your JSON Schema here";
+    validatorData.placeholder = language === "ar" ? "أدخل بيانات JSON هنا" : "Paste JSON data here";
     document.querySelectorAll("[data-i18n]").forEach(element => {
       const key = element.dataset.i18n;
       if (translations[language][key]) element.textContent = t(key);
@@ -201,12 +217,74 @@
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function renderValidation(result) {
+    validatorResults.replaceChildren();
+    if (result.valid) {
+      validatorStatus.textContent = t("validatorValid");
+      validatorStatus.className = "validator-status success";
+      return;
+    }
+    validatorStatus.textContent = result.schemaValid ? t("validatorInvalid") : t("validatorSchemaInvalid");
+    validatorStatus.className = "validator-status error";
+    const heading = document.createElement("strong");
+    heading.textContent = t("validatorResults");
+    validatorResults.appendChild(heading);
+    const list = document.createElement("ul");
+    result.errors.forEach(error => {
+      const item = document.createElement("li");
+      const path = document.createElement("code");
+      path.textContent = error.instancePath || "/";
+      const message = document.createElement("span");
+      message.textContent = " [" + error.keyword + "] " + error.message;
+      item.appendChild(path);
+      item.appendChild(message);
+      list.appendChild(item);
+    });
+    validatorResults.appendChild(list);
+  }
+
+  function runValidation() {
+    const result = window.KerlionSchemaValidator.validate(validatorSchema.value, validatorData.value);
+    renderValidation(result);
+  }
+
+  function loadValidatorExample() {
+    validatorSchema.value = JSON.stringify({
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["id", "email"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "email": { "type": "string", "minLength": 5, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" },
+        "role": { "type": "string", "enum": ["admin", "user"] }
+      },
+      "additionalProperties": false
+    }, null, 2);
+    validatorData.value = JSON.stringify({ id: 12, email: "dev@example.com", role: "admin" }, null, 2);
+    validatorStatus.textContent = t("validatorReady");
+    validatorStatus.className = "validator-status";
+    validatorResults.replaceChildren();
+  }
+
+  validatorSchema.addEventListener("input", () => {
+    validatorStatus.textContent = t("validatorReady");
+    validatorStatus.className = "validator-status";
+    validatorResults.replaceChildren();
+  });
+  validatorData.addEventListener("input", () => {
+    validatorStatus.textContent = t("validatorReady");
+    validatorStatus.className = "validator-status";
+    validatorResults.replaceChildren();
+  });
+  document.getElementById("validateButton").addEventListener("click", runValidation);
+  document.getElementById("validatorExampleButton").addEventListener("click", loadValidatorExample);
+
   function resetSamples() {
     sampleList.replaceChildren();
     invalidateSchema();
     exampleSamples.forEach(sample => addSample(JSON.stringify(sample, null, 2)));
     invalidateSchema();
-    output.textContent = '{\n  "$schema": "https://json-schema.org/draft/2020-12/schema"\n}';
+    output.textContent = JSON.stringify({ "$schema": "https://json-schema.org/draft/2020-12/schema" }, null, 2);
     setStatus(t("resetDone"), "", "resetDone");
   }
 

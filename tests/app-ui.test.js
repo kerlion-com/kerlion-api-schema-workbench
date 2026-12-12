@@ -10,6 +10,7 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const engineSource = fs.readFileSync(path.join(root, "js/schema-generator.js"), "utf8");
+const validatorSource = fs.readFileSync(path.join(root, "js/schema-validator.js"), "utf8");
 const stylesSource = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 
 class ClassList {
@@ -160,11 +161,16 @@ class FakeDocument {
     this.body.appendChild(this.codeOutput);
     for (const id of ["languageToggle","themeToggle","schemaOutput","outputStatus",
       "copyButton","downloadButton","addSample","generateButton","resetButton",
-      "requiredFields","inferEnum","numericBounds","disallowExtra","schemaTitle"]) {
+      "requiredFields","inferEnum","numericBounds","disallowExtra","schemaTitle",
+      "validatorSchema","validatorData","validatorStatus","validatorResults","validateButton","validatorExampleButton"]) {
       const element = new Element(id === "schemaTitle" ? "input" : "button", id);
       this.elements[id] = element;
       this.body.appendChild(element);
     }
+    this.elements.validatorSchema = new Element("textarea", "validatorSchema");
+    this.elements.validatorData = new Element("textarea", "validatorData");
+    this.elements.validatorStatus.className = "validator-status";
+    this.elements.validatorResults.className = "validator-results";
     this.elements.requiredFields.checked = true;
     this.elements.copyButton.disabled = true;
     this.elements.downloadButton.disabled = true;
@@ -210,6 +216,7 @@ function createHarness() {
   };
   vm.createContext(context);
   vm.runInContext(engineSource, context);
+  vm.runInContext(validatorSource, context);
   vm.runInContext(appSource, context);
   return { document, window, context, clipboard, downloads, timers, revoked };
 }
@@ -310,6 +317,21 @@ test("language toggle updates document direction and preserves status meaning", 
   assert.equal(h.document.html.lang, "ar");
   assert.equal(h.document.html.dir, "rtl");
   assert.match(h.document.elements.outputStatus.textContent, /تم إنشاء المخطط/);
+});
+
+test("validator example loads and validates successfully", () => {
+  const h = createHarness();
+  h.document.elements.validatorExampleButton.click();
+  h.document.elements.validateButton.click();
+  assert.match(h.document.elements.validatorStatus.textContent, /Valid/);
+});
+
+test("validator reports invalid JSON data", () => {
+  const h = createHarness();
+  h.document.elements.validatorSchema.value = '{"type":"object"}';
+  h.document.elements.validatorData.value = "{invalid";
+  h.document.elements.validateButton.click();
+  assert.match(h.document.elements.validatorStatus.textContent, /invalid/i);
 });
 
 test("theme toggle switches the light class", () => {
