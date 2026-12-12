@@ -11,6 +11,7 @@ const cases=[
 ["enum",{"enum":["a","b"]},"c",false],
 ["const",{"const":{"a":1}},{"a":2},false],
 ["additional properties",{"type":"object","properties":{"x":{"type":"number"}},"additionalProperties":false},{x:1,y:2},false],
+["additional properties without properties map",{"type":"object","additionalProperties":false},{x:1},false],
 ["array bounds",{"type":"array","minItems":2,"maxItems":3},[1],false],
 ["unique items",{"type":"array","uniqueItems":true},[1,1],false],
 ["numeric bounds",{"type":"number","exclusiveMinimum":2},2,false],
