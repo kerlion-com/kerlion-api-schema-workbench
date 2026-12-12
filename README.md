@@ -6,7 +6,7 @@
 
 A privacy-first, browser-based workspace for generating JSON Schema (Draft 2020-12) from JSON samples. The current version includes a working sample editor, generation options, and schema copy/download actions.
 
-**Project status:** Early development. The browser-based JSON-to-Schema generator is available; schema validation, manual schema editing, and schema comparison are not implemented yet.
+**Project status:** Active development. The browser-based JSON-to-Schema generator and the documented-subset validator are available. Manual schema editing and schema comparison are not currently implemented.
 
 ## Repository
 
