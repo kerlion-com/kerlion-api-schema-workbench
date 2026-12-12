@@ -19,6 +19,7 @@ A privacy-first, browser-based workspace for generating JSON Schema (Draft 2020-
 ## Current features
 
 - Generate JSON Schema from one or more JSON samples.
+- Validate JSON data against a documented subset of Draft 2020-12 JSON Schema.
 - Add and remove samples, with a maximum of 20 samples per workspace.
 - Infer object properties, nested objects, arrays, and required fields.
 - Represent mixed value types using `anyOf`.
@@ -44,9 +45,11 @@ kerlion-api-schema-workbench/
 ├── assets/
 │   └── favicon.svg
 ├── js/
-│   └── schema-generator.js
+│   ├── schema-generator.js
+│   └── schema-validator.js
 ├── tests/
-│   └── schema-generator.test.js
+│   ├── schema-generator.test.js
+│   └── schema-validator.test.js
 ├── app.js
 ├── index.html
 ├── styles.css
@@ -60,7 +63,9 @@ kerlion-api-schema-workbench/
 | `styles.css` | Responsive layout, dark/light themes, and RTL styling |
 | `app.js` | Sample management, interface controls, language switching, and schema export |
 | `js/schema-generator.js` | JSON Schema inference engine; safely preserves special JSON property names |
+| `js/schema-validator.js` | Dependency-free validator for the documented JSON Schema keyword subset |
 | `tests/schema-generator.test.js` | Tests for the schema generator engine |
+| `tests/schema-validator.test.js` | Validator behavior and schema-validation tests |
 | `tests/app-ui.test.js` | UI interaction tests with a lightweight DOM test double |
 | `assets/favicon.svg` | Project favicon |
 
@@ -70,6 +75,7 @@ The test scripts use Node.js built-in modules and do not require installing test
 
 ```bash
 node tests/schema-generator.test.js
+node tests/schema-validator.test.js
 node tests/app-ui.test.js
 ```
 
@@ -110,6 +116,10 @@ const schema = KerlionSchemaGenerator.generate(jsonSamples, {
 
 Numeric bounds and enum inference describe the supplied samples only. They do not establish the complete API contract, so review the generated schema before using it.
 
+## Validator keyword support
+
+Supported keywords: `$schema`, `title`, `description`, `type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `uniqueItems`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minLength`, `maxLength`, and `pattern`. Unsupported keywords are reported as schema errors instead of being ignored. Remote `$ref`, composition keywords, formats, conditional schemas, and other unlisted features are not implemented.
+
 ## Privacy
 
 The current application and inference engine process sample data in the browser and do not send it to a project backend. As with any local development tool, avoid placing production secrets or personal data in sample fixtures.
@@ -117,7 +127,7 @@ The current application and inference engine process sample data in the browser 
 ## Current limitations
 
 - The responsive CSS includes tablet and narrow-mobile breakpoints; automated tests check the declared breakpoints and key layout rules, but these checks are not a substitute for visual testing in real browsers.
-- The application currently generates schemas from JSON samples; it does not yet validate JSON documents against a schema.
+- The validator supports only the keywords listed below; it is not a complete Draft 2020-12 implementation.
 - Manual schema editing and schema comparison are not currently available.
 - Generated constraints are inferred from the supplied samples and may need manual review for a real API contract.
 - JSON property names are treated as data, including prototype-related names such as `__proto__`, `constructor`, and `prototype`.
