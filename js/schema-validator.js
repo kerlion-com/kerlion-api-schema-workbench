@@ -67,8 +67,8 @@
       if(v!==null&&typeof v==="object"&&!Array.isArray(v)){
         if(Array.isArray(s.required)) for(const k of s.required) if(!own(v,k)) errors.push({instancePath:path,keyword:"required",message:"Missing required property: "+k});
         if(s.properties&&typeof s.properties==="object") for(const k of Object.keys(s.properties)) if(own(v,k)) check(s.properties[k],v[k],pointer(path,k));
-        if(s.additionalProperties===false&&s.properties) {
-          for(const k of Object.keys(v)) if(!own(s.properties,k)) errors.push({instancePath:pointer(path,k),keyword:"additionalProperties",message:"Additional property is not allowed."});
+        if(s.additionalProperties===false) {
+          for(const k of Object.keys(v)) if(!own(s.properties || {},k)) errors.push({instancePath:pointer(path,k),keyword:"additionalProperties",message:"Additional property is not allowed."});
         } else if(s.additionalProperties&&typeof s.additionalProperties==="object") {
           for(const k of Object.keys(v)) if(!s.properties||!own(s.properties,k)) check(s.additionalProperties,v[k],pointer(path,k));
         }
