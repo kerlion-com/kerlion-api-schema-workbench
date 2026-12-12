@@ -255,7 +255,7 @@
       "required": ["id", "email"],
       "properties": {
         "id": { "type": "integer", "minimum": 1 },
-        "email": { "type": "string", "minLength": 5, "pattern": "^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]+$" },
+        "email": { "type": "string", "minLength": 5, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" },
         "role": { "type": "string", "enum": ["admin", "user"] }
       },
       "additionalProperties": false
