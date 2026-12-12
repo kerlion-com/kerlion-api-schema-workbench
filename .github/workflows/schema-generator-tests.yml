@@ -32,7 +32,7 @@ jobs:
       - name: Build source archive
         run: zip -r kerlion-api-schema-workbench.zip README.md LICENSE index.html styles.css app.js assets js tests
       - name: Upload source archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: kerlion-api-schema-workbench-source
           path: kerlion-api-schema-workbench.zip
